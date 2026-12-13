@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AV 專區網站</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f3ede6;
+        --surface: #fdfaf6;
+        --text: #221a20;
+        --dim: #7a6d78;
+        --border: #e3d8d2;
+        --accent: #c22f36;
+        --on-accent: #ffffff;
+        --gold: #a97b16;
+        --radius: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141017;
+          --surface: #211a29;
+          --text: #f2ebe4;
+          --dim: #a79bb0;
+          --border: #382e44;
+          --accent: #e5484d;
+          --gold: #d9a441;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      .serif { font-family: "Noto Serif TC", "Songti TC", serif; }
+      .wrap { max-width: 72rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+
+      header {
+        position: sticky; top: 0; z-index: 20;
+        border-bottom: 1px solid var(--border);
+        background: color-mix(in srgb, var(--bg) 95%, transparent);
+        backdrop-filter: blur(8px);
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      .search-row { display: flex; align-items: center; gap: .5rem; padding-top: .75rem; padding-bottom: .75rem; }
+      .search-row input {
+        flex: 1; min-height: 2.75rem; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface);
+        padding: 0 1rem; font-size: 1rem; color: var(--text); outline: none;
+      }
+      .search-row input::placeholder { color: var(--dim); }
+      .search-row input:focus { border-color: var(--accent); }
+
+      .filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-top: 1rem; padding-bottom: 1rem; }
+      .chip-btn {
+        min-height: 2.5rem; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text);
+        padding: 0 1rem; font-size: .875rem; font-weight: 500; cursor: pointer;
+      }
+      .chip-btn.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+      .filters select {
+        min-height: 2.5rem; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); padding: 0 .75rem; font-size: .875rem;
+      }
+      .count { margin-left: auto; font-size: .75rem; color: var(--dim); }
+
+      .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; padding-bottom: 2.5rem; }
+      @media (min-width: 420px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+      .card { overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+      .cover-btn { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+      .cover-btn img { display: block; width: 100%; aspect-ratio: 800 / 538; object-fit: cover; }
+      .score-badge {
+        position: absolute; left: .5rem; top: .5rem; border-radius: .375rem;
+        background: rgba(0,0,0,.75); padding: .25rem .5rem;
+        font-size: .875rem; font-weight: 700; color: var(--gold);
+      }
+      .score-badge .cnt { margin-left: .25rem; font-size: .75rem; font-weight: 400; color: rgba(255,255,255,.8); }
+      .mark-badge {
+        position: absolute; right: .5rem; top: .5rem; border-radius: .375rem;
+        padding: .25rem .5rem; font-size: .75rem; font-weight: 700; color: #fff;
+      }
+      .mark-badge.want { background: var(--accent); }
+      .mark-badge.watched { background: #047857; }
+      .card-body { padding: .625rem .75rem; }
+      .card-meta { display: flex; align-items: baseline; gap: .5rem; }
+      .card-meta .code { font-size: .875rem; font-weight: 700; letter-spacing: .02em; }
+      .card-meta .date { font-size: .75rem; color: var(--dim); }
+      .card-meta .mine { margin-left: auto; font-size: .875rem; font-weight: 700; color: var(--accent); }
+      .card-title {
+        display: block; width: 100%; margin-top: .25rem; padding: 0; border: 0; background: none;
+        min-height: 2.5rem; text-align: left; font-size: .875rem; line-height: 1.4; color: var(--text); cursor: pointer;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .card-act { margin: .125rem 0 0; font-size: .75rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tags { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .25rem; }
+      .tag { border: 1px solid var(--border); border-radius: 999px; padding: .125rem .5rem; font-size: 11px; color: var(--dim); }
+      .empty { padding: 4rem 0; text-align: center; color: var(--dim); font-size: .875rem; }
+
+      .overlay {
+        position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center;
+        background: rgba(0,0,0,.6);
+      }
+      @media (min-width: 640px) { .overlay { align-items: center; } }
+      .sheet {
+        width: 100%; max-width: 42rem; max-height: 92vh; overflow-y: auto;
+        border-radius: 1rem 1rem 0 0; background: var(--surface); color: var(--text);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      @media (min-width: 640px) { .sheet { border-radius: 1rem; } }
+      .sheet img.cover { display: block; width: 100%; object-fit: cover; }
+      .sheet-body { padding: 1rem 1.25rem; }
+      .sheet-head { display: flex; align-items: flex-start; gap: .75rem; }
+      .sheet-head h2 { flex: 1; margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.45; }
+      .close-btn { min-height: 2.5rem; flex-shrink: 0; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--text); padding: 0 .75rem; font-size: .875rem; cursor: pointer; }
+      .sheet .tags { margin-top: .75rem; gap: .375rem; }
+      .sheet .tag { padding: .25rem .625rem; font-size: .75rem; }
+      dl.biblio { margin: 1rem 0 0; }
+      dl.biblio .row { display: flex; gap: .75rem; font-size: .875rem; margin-bottom: .375rem; }
+      dl.biblio dt { width: 5rem; flex-shrink: 0; color: var(--dim); }
+      dl.biblio dd { margin: 0; flex: 1; }
+      .links { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .links a {
+        display: inline-flex; align-items: center; min-height: 2.75rem; border-radius: 999px;
+        padding: 0 1.25rem; font-size: .875rem; text-decoration: none;
+      }
+      .links a.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+      .links a.plain { border: 1px solid var(--border); color: var(--text); font-weight: 500; }
+      .mark-zone { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+      .mark-zone p.head { margin: 0; font-size: .875rem; font-weight: 600; }
+      .mark-zone p.note { margin: .25rem 0 0; font-size: .75rem; color: var(--dim); }
+      .mark-btns { margin-top: .5rem; display: flex; gap: .5rem; }
+      .mark-btns button {
+        flex: 1; min-height: 2.75rem; border-radius: 999px; border: 1px solid var(--border);
+        background: none; color: var(--text); padding: 0 1rem; font-size: .875rem; font-weight: 600; cursor: pointer;
+      }
+      .mark-btns button.on-want { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+      .mark-btns button.on-watched { border-color: #047857; background: #047857; color: #fff; }
+      .rate-btns { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .375rem; }
+      .rate-btns button {
+        min-height: 2.75rem; min-width: 2.75rem; border-radius: 999px; border: 1px solid var(--border);
+        background: none; color: var(--text); font-size: .875rem; font-weight: 700; cursor: pointer;
+      }
+      .rate-btns button.on { border-color: var(--gold); background: var(--gold); color: #fff; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap search-row">
+        <input id="search" type="search" aria-label="搜尋番號、片名、女優或片商" placeholder="搜尋番號 / 片名 / 女優" />
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="filters" id="filters">
+        <button type="button" class="chip-btn active" data-filter="all">全部</button>
+        <button type="button" class="chip-btn" data-filter="want">想看</button>
+        <button type="button" class="chip-btn" data-filter="watched">看過</button>
+        <button type="button" class="chip-btn" data-filter="unmarked">未標記</button>
+        <select id="genre" aria-label="按類型篩選"></select>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>冇符合篩選條件嘅作品。</p>
+    </main>
+
+    <div id="detail"></div>
+
+    <script>
+      var TITLES = [
+        {"code":"ADN-796","cid":"adn00796","title":"美腿空姐如何淪為性慾狂機長的性玩物… 星宮一花","actresses":["星宮一花"],"genres":["出軌人妻","中出","劇情","獨家發行","單體女優","戀足","高清","苗條"],"studio":"Attackers","director":null,"releaseDate":"2026-11-27","runtimeMin":140,"sourceRating":5,"sourceRatingCount":null,"ratingSource":"JAV321","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=adn00796/","sourceUrl":"https://www.javdatabase.com/movies/adn-796/"},
+        {"code":"PRED-907","cid":"pred00907","title":"被俘的女偵探遭超強吸吮裝置無情折磨陰蒂與乳頭，痙攣高潮到神智不清——さつきなお","actresses":["さつきなお"],"genres":["巨乳","獨家發行","單體女優","女偵探","高清","高潮","性玩具","潮吹"],"studio":"PREMIUM","director":null,"releaseDate":"2026-11-13","runtimeMin":120,"sourceRating":5,"sourceRatingCount":null,"ratingSource":"JAV321","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=pred00907/","sourceUrl":"https://www.javdatabase.com/movies/pred-907/"},
+        {"code":"JUFE-626","cid":"jufe00626","title":"身穿緊身衣的下流托兒所老師綾月七緒，榨出大個子受虐狂寶寶的「陰莖奶」","actresses":["さつきなお"],"genres":["巨乳","口交","中出","獨家發行","單體女優","高清","淫蕩痴女","乳交"],"studio":"Fitch","director":null,"releaseDate":"2026-10-30","runtimeMin":150,"sourceRating":5,"sourceRatingCount":7,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=jufe00626/","sourceUrl":"https://www.javdatabase.com/movies/jufe-626/"},
+        {"code":"CJOD-527","cid":"cjod00527","title":"星期六早上。昨晚我醉得太厲害而沒有察覺，但她穿上性感內衣把我叫醒，挑逗我。憑着我堅硬如石的晨勃，她在我剛醒來時便快速地與我連續做了一次、兩次、三次——一位讓我內射她的淫蕩女上司：奈緒・綾月ななお。","actresses":["さつきなお"],"genres":["巨乳","騎乘位","中出","淫語","獨家發行","單體女優","高清","淫蕩痴女"],"studio":"淫亂天堂","director":null,"releaseDate":"2026-08-21","runtimeMin":120,"sourceRating":5,"sourceRatingCount":5,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=cjod00527/","sourceUrl":"https://www.javdatabase.com/movies/cjod-527/"},
+        {"code":"SQTE-647","cid":"sqte00647","title":"這女孩太瘋狂了！！不插入她就會生氣！！性感又可愛的女友討著要做愛 花守夏歩","actresses":["花守夏歩"],"genres":["4K","美少女","口交","中出","獨家發行","單體女優","高清","自慰","自拍實錄"],"studio":"S-Cute","director":null,"releaseDate":"2026-01-02","runtimeMin":114,"sourceRating":5,"sourceRatingCount":44,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=sqte00647/","sourceUrl":"https://www.javdatabase.com/movies/sqte-647/"},
+        {"code":"SQTE-614","cid":"sqte00614","title":"與女友的假期之旅。想永遠連繫在一起，從早到晚的性愛之旅 天馬ゆい","actresses":["天馬ゆい"],"genres":["4K","美少女","口交","中出","獨家發行","單體女優","高清","溫泉","美乳"],"studio":"S-Cute","director":null,"releaseDate":"2025-06-14","runtimeMin":133,"sourceRating":5,"sourceRatingCount":63,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=sqte00614/","sourceUrl":"https://www.javdatabase.com/movies/sqte-614/"},
+        {"code":"SQTE-589","cid":"sqte00589","title":"與女友的假期之旅。笑容背後藏著無法抗拒的性慾，與她受孕的溫泉之旅 天月あず","actresses":["天月あず"],"genres":["4K","美少女","中出","獨家發行","單體女優","高清","溫泉","愛情"],"studio":"S-Cute","director":null,"releaseDate":"2025-01-18","runtimeMin":131,"sourceRating":5,"sourceRatingCount":45,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=sqte00589/","sourceUrl":"https://www.javdatabase.com/movies/sqte-589/"},
+        {"code":"SNOS-486","cid":"snos00486","title":"3. Live：被初體驗改變的未經雕琢之才——葵すず的第二部AV作品","actresses":["葵すず"],"genres":["4K","巨乳","獨家發行","單體女優","高清","巨根","高潮","苗條","乳交"],"studio":"S1 Number One Style","director":null,"releaseDate":"2026-11-06","runtimeMin":150,"sourceRating":4.95,"sourceRatingCount":20,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00486/","sourceUrl":"https://www.javdatabase.com/movies/snos-486/"},
+        {"code":"SNOS-540","cid":"snos00540","title":"青春、挫折、挑戰。新人NO.1STYLE：才華洋溢的前私立學校舞蹈部成員小鳥遊凪，AV出道作","actresses":["小鳥遊凪"],"genres":["4K","出道作","獨家發行","單體女優","高清","痴女","苗條","制服"],"studio":"S1 Number One Style","director":null,"releaseDate":"2026-12-04","runtimeMin":150,"sourceRating":4.92,"sourceRatingCount":12,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00540/","sourceUrl":"https://www.javdatabase.com/movies/snos-540/"},
+        {"code":"MFYD-204","cid":"mfyd00204","title":"擁有瘋狂J罩杯乳房與永不滿足性慾的怪物！超級好色、超級淫蕩的女子渚（41歲）出演成人影片。","actresses":["長澤ふみか"],"genres":["4K","巨乳","獨家發行","高清","人妻","熟女","痴女","吞精"],"studio":"溜池ゴロー","director":null,"releaseDate":"2026-10-16","runtimeMin":190,"sourceRating":4.81,"sourceRatingCount":21,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=mfyd00204/","sourceUrl":"https://www.javdatabase.com/movies/mfyd-204/"},
+        {"code":"MIAB-679","cid":"miab00679","title":"我專用的方便肉便器後輩：只要我想要，她就是我專屬的小穴——吞精、掐頸、中出，讓她高潮多少次都行。釈アリス","actresses":["釈アリス"],"genres":["口交","騎乘位","中出","深喉","獨家發行","單體女優","高清","痴女"],"studio":"Moody's","director":null,"releaseDate":"2026-10-16","runtimeMin":120,"sourceRating":4.8,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=miab00679/","sourceUrl":"https://www.javdatabase.com/movies/miab-679/"},
+        {"code":"SNOS-334","cid":"snos00334","title":"最火辣的辦公室女郎在出差時，竟然與她恨之入骨的中年上司同住一房……但在他的極端性騷擾之下，她卻出乎意料地沉淪於快感之中！瀬戸環奈","actresses":["瀬戸環奈"],"genres":["4K","浴室","巨乳","出軌人妻","獨家發行","單體女優","高清","苗條","主觀視角"],"studio":"S1 NO.1 STYLE","director":null,"releaseDate":"2026-08-07","runtimeMin":160,"sourceRating":4.78,"sourceRatingCount":41,"ratingSource":"FANZA","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00334/","sourceUrl":"https://www.javdatabase.com/movies/snos-334/"},
+        {"code":"SNOS-473","cid":"snos00473","title":"這位極之可愛的女子排球選手，以她纖細雪白的身形和溫柔天然呆的性格，不自覺地誘惑他人。白上咲花","actresses":["白上咲花"],"genres":["4K","運動員","美少女","獨家發行","單體女優","高清","其他戀物癖","苗條","高挑美女"],"studio":"S1 NO.1 STYLE","director":null,"releaseDate":"2026-11-20","runtimeMin":160,"sourceRating":4.65,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00473/","sourceUrl":"https://www.javdatabase.com/movies/snos-473/"},
+        {"code":"SNOS-477","cid":"snos00477","title":"「聽說只要開口請求，美術部的早坂就會讓你看她的胸部！」早坂かのん：無法拒絕的純真巨乳學生——讓班上所有男生都心癢難耐","actresses":["早坂かのん"],"genres":["4K","美少女","巨乳","獨家發行","單體女優","高清","接吻","乳交","制服"],"studio":"S1 NO.1 STYLE","director":null,"releaseDate":"2026-11-20","runtimeMin":120,"sourceRating":4.65,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00477/","sourceUrl":"https://www.javdatabase.com/movies/snos-477/"},
+        {"code":"ROYD-380","cid":"royd00380","title":"妹妹穿著黑色連褲絲襪炫耀自己的大屁股，我結果還是揉摸了她的大屁股，還內射了她。相沢みゆ","actresses":["相沢みゆ"],"genres":["口交","騎乘位","數碼馬賽克","後背位","獨家發行","單體女優","高清","絲襪"],"studio":"Royal","director":null,"releaseDate":"2026-11-20","runtimeMin":150,"sourceRating":4.6,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=royd00380/","sourceUrl":"https://www.javdatabase.com/movies/royd-380/"},
+        {"code":"MIDA-841","cid":"mida00841","title":"「我比姊姊更好吧？」最差勁的我：被吸吮高手的繼妹誘惑，沉淪毒癮 ～吸吮、墮落、奪取：NTR～ 純白綾音","actresses":["真白さな"],"genres":["口交","出軌人妻","淫語","獨家發行","單體女優","高清","姊妹","制服"],"studio":"Moody's","director":null,"releaseDate":"2026-10-30","runtimeMin":140,"sourceRating":4.55,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=mida00841/","sourceUrl":"https://www.javdatabase.com/movies/mida-841/"},
+        {"code":"SNOS-392","cid":"snos00392","title":"從同學會開始的背叛與NTR：被卑鄙的人渣前男友毫不留情地抽插，相隔十年首次被弄得徹底瘋狂——我這一生從未如此失控，也從未墮落到這種地步。金松季歩","actresses":["金松季歩"],"genres":["4K","巨乳","出軌人妻","獨家發行","單體女優","高清","偶像藝人","人妻","高潮"],"studio":"S1 NO.1 STYLE","director":null,"releaseDate":"2026-10-09","runtimeMin":150,"sourceRating":4.55,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00392/","sourceUrl":"https://www.javdatabase.com/movies/snos-392/"},
+        {"code":"PRWF-017","cid":"prwf00017","title":"人妻的居家SPA：我向無法拒絕的年輕人妻亮出巨大粗壯的陰莖，將她變成我（猥瑣的老鄰居）唯命是從的性奴隸……！小松空","actresses":["小松空"],"genres":["巨乳","出軌人妻","中出","獨家發行","單體女優","高清","按摩店","痴女"],"studio":"PREMIUM","director":null,"releaseDate":"2026-10-16","runtimeMin":170,"sourceRating":4.5,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=prwf00017/","sourceUrl":"https://www.javdatabase.com/movies/prwf-017/"},
+        {"code":"SNOS-518","cid":"snos00518","title":"讓我沉淪的超性感新入職情婦，我的上司：與170公分高、G罩杯、比妻子更舒服的下屬偷情——每週都瘋狂放縱。星空ねる","actresses":["星空ねる"],"genres":["4K","出軌人妻","獨家發行","單體女優","高清","痴女","辦公室女郎","淫蕩痴女"],"studio":"S1 Number One Style","director":null,"releaseDate":"2026-11-20","runtimeMin":120,"sourceRating":4.45,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=snos00518/","sourceUrl":"https://www.javdatabase.com/movies/snos-518/"},
+        {"code":"WAAA-704","cid":"waaa00704","title":"日常權力騷擾：擁有一雙美腿的女上司讓他為工作失誤道歉後，用穿著絲滑黑色連褲襪的雙腿施以雙重足交，強迫他懲罰式射精——射精30次。新井リマ、釈アリス","actresses":["釈アリス","新井リマ"],"genres":["中出","獨家發行","女上司","戀足","足交","高清","淫蕩痴女"],"studio":"one's factory","director":null,"releaseDate":"2026-10-30","runtimeMin":170,"sourceRating":4.4,"sourceRatingCount":null,"ratingSource":"JAVLibrary","purchaseUrl":"https://video.dmm.co.jp/av/content/?id=waaa00704/","sourceUrl":"https://www.javdatabase.com/movies/waaa-704/"}
+      ];
+
+      // 標記同評分只留喺今次瀏覽期間（記憶體），唔保存、唔寫入任何儲存。
+      var marks = {}; // code -> { status: "want"|"watched"|null, rating: 1-10|null }
+      var state = { filter: "all", genre: "", query: "", selected: null };
+
+      var grid = document.getElementById("grid");
+      var emptyEl = document.getElementById("empty");
+      var countEl = document.getElementById("count");
+      var genreSel = document.getElementById("genre");
+      var detailEl = document.getElementById("detail");
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function coverPath(t) { return "assets/covers/" + t.cid + ".jpg"; }
+      function markOf(t) { return marks[t.code] || { status: null, rating: null }; }
+
+      var allGenres = [];
+      TITLES.forEach(function (t) {
+        t.genres.forEach(function (g) { if (allGenres.indexOf(g) === -1) allGenres.push(g); });
+      });
+      allGenres.sort();
+      genreSel.innerHTML = '<option value="">全部類型</option>' + allGenres.map(function (g) {
+        return '<option value="' + esc(g) + '">' + esc(g) + "</option>";
+      }).join("");
+
+      function visibleTitles() {
+        var q = state.query.trim().toLowerCase();
+        return TITLES.filter(function (t) {
+          var m = markOf(t);
+          if (state.filter === "want" && m.status !== "want") return false;
+          if (state.filter === "watched" && m.status !== "watched") return false;
+          if (state.filter === "unmarked" && m.status !== null) return false;
+          if (state.genre && t.genres.indexOf(state.genre) === -1) return false;
+          if (q) {
+            var hay = [t.code, t.title, t.studio || ""].concat(t.actresses).join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function render() {
+        var list = visibleTitles();
+        countEl.textContent = list.length + " 部 · 按來源評分排序";
+        emptyEl.hidden = list.length !== 0;
+        grid.innerHTML = list.map(function (t) {
+          var m = markOf(t);
+          var badge = "";
+          if (t.sourceRating !== null) {
+            badge = '<span class="score-badge">★ ' + t.sourceRating.toFixed(2) +
+              (t.sourceRatingCount !== null ? '<span class="cnt">(' + t.sourceRatingCount + ")</span>" : "") + "</span>";
+          }
+          var mbadge = "";
+          if (m.status === "want") mbadge = '<span class="mark-badge want">想看</span>';
+          if (m.status === "watched") mbadge = '<span class="mark-badge watched">看過</span>';
+          var tags = t.genres.slice(0, 4).map(function (g) {
+            return '<span class="tag">' + esc(g) + "</span>";
+          }).join("");
+          return '<article class="card">' +
+            '<button type="button" class="cover-btn" data-open="' + esc(t.code) + '" aria-label="查看 ' + esc(t.code) + ' 詳情">' +
+              '<img src="' + coverPath(t) + '" alt="' + esc(t.code) + ' 封面" loading="lazy" />' + badge + mbadge +
+            "</button>" +
+            '<div class="card-body">' +
+              '<div class="card-meta"><span class="code">' + esc(t.code) + "</span>" +
+                (t.releaseDate ? '<span class="date">' + esc(t.releaseDate) + "</span>" : "") +
+                (m.rating !== null ? '<span class="mine">我評 ' + m.rating + "/10</span>" : "") +
+              "</div>" +
+              '<button type="button" class="card-title serif" data-open="' + esc(t.code) + '">' + esc(t.title) + "</button>" +
+              (t.actresses.length ? '<p class="card-act">' + esc(t.actresses.join("、")) + "</p>" : "") +
+              (tags ? '<div class="tags">' + tags + "</div>" : "") +
+            "</div></article>";
+        }).join("");
+        if (state.selected) renderDetail();
+      }
+
+      function biblioRows(t) {
+        var rows = [
+          ["番號", t.code],
+          ["Content ID", t.cid]
+        ];
+        if (t.actresses.length) rows.push(["女優", t.actresses.join("、")]);
+        if (t.studio) rows.push(["片商", t.studio]);
+        if (t.director) rows.push(["導演", t.director]);
+        if (t.releaseDate) rows.push(["發行日", t.releaseDate]);
+        if (t.runtimeMin !== null) rows.push(["片長", t.runtimeMin + " 分鐘"]);
+        if (t.sourceRating !== null) {
+          var v = "★ " + t.sourceRating.toFixed(2) + " / 5";
+          if (t.sourceRatingCount !== null) v += "（" + t.sourceRatingCount + " 則評價）";
+          if (t.ratingSource) v += " · " + t.ratingSource;
+          rows.push(["來源評分", v]);
+        }
+        return rows;
+      }
+
+      function renderDetail() {
+        var t = null;
+        for (var i = 0; i < TITLES.length; i++) if (TITLES[i].code === state.selected) t = TITLES[i];
+        if (!t) { detailEl.innerHTML = ""; return; }
+        var m = markOf(t);
+        var tags = t.genres.map(function (g) { return '<span class="tag">' + esc(g) + "</span>"; }).join("");
+        var rows = biblioRows(t).map(function (r) {
+          return '<div class="row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }).join("");
+        var rateBtns = "";
+        for (var n = 1; n <= 10; n++) {
+          rateBtns += '<button type="button" data-rate="' + n + '" aria-label="評 ' + n + ' 分" aria-pressed="' +
+            (m.rating === n) + '" class="' + (m.rating === n ? "on" : "") + '">' + n + "</button>";
+        }
+        detailEl.innerHTML =
+          '<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="' + esc(t.code) + ' 詳情">' +
+            '<div class="sheet" id="sheet">' +
+              '<img class="cover" src="' + coverPath(t) + '" alt="' + esc(t.code) + ' 高清封面" />' +
+              '<div class="sheet-body">' +
+                '<div class="sheet-head"><h2 class="serif">' + esc(t.title) + "</h2>" +
+                  '<button type="button" class="close-btn" id="closeBtn" aria-label="關閉詳情">關閉</button></div>' +
+                (tags ? '<div class="tags">' + tags + "</div>" : "") +
+                '<dl class="biblio">' + rows + "</dl>" +
+                '<div class="links">' +
+                  '<a class="primary" href="' + esc(t.purchaseUrl) + '" target="_blank" rel="noreferrer">去 FANZA 購買 / 觀看</a>' +
+                  '<a class="plain" href="' + coverPath(t) + '" target="_blank" rel="noreferrer">查看原圖封面</a>' +
+                  (t.sourceUrl ? '<a class="plain" href="' + esc(t.sourceUrl) + '" target="_blank" rel="noreferrer">JAVDatabase 書目頁</a>' : "") +
+                "</div>" +
+                '<div class="mark-zone">' +
+                  '<p class="head">我嘅標記</p>' +
+                  '<p class="note">靜態版：標記同評分只喺今次瀏覽有效，唔會保存。</p>' +
+                  '<div class="mark-btns">' +
+                    '<button type="button" id="wantBtn" aria-pressed="' + (m.status === "want") + '" class="' + (m.status === "want" ? "on-want" : "") + '">想看</button>' +
+                    '<button type="button" id="watchedBtn" aria-pressed="' + (m.status === "watched") + '" class="' + (m.status === "watched" ? "on-watched" : "") + '">看過</button>' +
+                  "</div>" +
+                  '<p class="head" style="margin-top:1rem">我嘅評分（1–10）</p>' +
+                  '<div class="rate-btns" role="group" aria-label="我嘅評分">' + rateBtns + "</div>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>";
+        document.getElementById("overlay").addEventListener("click", function () { closeDetail(); });
+        document.getElementById("sheet").addEventListener("click", function (e) { e.stopPropagation(); });
+        document.getElementById("closeBtn").addEventListener("click", closeDetail);
+        document.getElementById("wantBtn").addEventListener("click", function () {
+          setMark(t.code, m.status === "want" ? null : "want", m.rating);
+        });
+        document.getElementById("watchedBtn").addEventListener("click", function () {
+          setMark(t.code, m.status === "watched" ? null : "watched", m.rating);
+        });
+        var btns = detailEl.querySelectorAll("[data-rate]");
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener("click", function () {
+            var n = parseInt(this.getAttribute("data-rate"), 10);
+            var cur = markOf(t);
+            setMark(t.code, cur.status, cur.rating === n ? null : n);
+          });
+        }
+      }
+
+      function setMark(code, status, rating) {
+        if (status === null && rating === null) delete marks[code];
+        else marks[code] = { status: status, rating: rating };
+        render();
+      }
+      function closeDetail() {
+        state.selected = null;
+        detailEl.innerHTML = "";
+      }
+
+      document.getElementById("search").addEventListener("input", function () {
+        state.query = this.value;
+        render();
+      });
+      genreSel.addEventListener("change", function () {
+        state.genre = this.value;
+        render();
+      });
+      var filterBtns = document.querySelectorAll("#filters .chip-btn");
+      for (var k = 0; k < filterBtns.length; k++) {
+        filterBtns[k].addEventListener("click", function () {
+          state.filter = this.getAttribute("data-filter");
+          for (var x = 0; x < filterBtns.length; x++) {
+            var on = filterBtns[x] === this;
+            filterBtns[x].classList.toggle("active", on);
+            filterBtns[x].setAttribute("aria-pressed", on ? "true" : "false");
+          }
+          render();
+        });
+      }
+      grid.addEventListener("click", function (e) {
+        var el = e.target.closest ? e.target.closest("[data-open]") : null;
+        if (!el) return;
+        state.selected = el.getAttribute("data-open");
+        renderDetail();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && state.selected) closeDetail();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
